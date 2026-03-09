@@ -1,0 +1,14 @@
+@startuml
+title CDP 浏览器池（新增/心跳/回收/通知）
+start
+partition "Electron Main" {
+  :addCdpBrowser(port,isExternal,name?);
+  :定时 runPoolHealthCheck();
+  :对每个端口 /json/version 健康探测;
+  if (检测到离线端口?) then (是)
+    :从池中移除并保存 ~/.eigent/cdp-browsers.json;
+    :win.webContents.send('cdp-pool-changed', pool);
+  endif
+}
+stop
+@enduml

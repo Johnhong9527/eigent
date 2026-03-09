@@ -1,0 +1,21 @@
+@startuml
+title Improve 继续对话（序列图）
+participant R as "Renderer"
+participant B as "Backend\n(chat_controller.improve)"
+participant W as "Workforce"
+
+R -> B: POST /chat/{id} {question, attaches?, task_id?}
+activate B
+B -> B: task_lock = get_task_lock(id)
+alt 已完成 (status=done)
+  B -> B: 重置为 confirming\n清理旧后台任务\n保留对话与结果
+end
+alt 携带 new task_id
+  B -> B: 推导 email 与路径\n更新 file_save_path
+end
+B -> B: queue ActionImproveData
+B -> W: 触发基于上下文的继续执行
+W --> B: 输出片段/状态
+B --> R: SSE 推送
+deactivate B
+@enduml

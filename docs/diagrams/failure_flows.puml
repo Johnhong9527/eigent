@@ -1,0 +1,26 @@
+@startuml
+title 失败模式与恢复流程（概览）
+start
+:监控与探测 (SSE心跳/端口/退出码/HTTP状态);
+if (分类: 超时/断开?) then (是)
+  :SSE error(timeout) -> 清理task_lock;
+  :提示用户可重试/Improve;
+elseif (分类: 用户停止?) then (是)
+  :stop_gracefully();
+  :状态置为done;
+elseif (分类: 依赖安装失败?) then (是)
+  :展示安装日志;
+  :切换镜像/清缓存/重试;
+elseif (分类: 提供商错误 401/429/5xx?) then (是)
+  :指数退避; 可切换备用提供商;
+  :明确错误码与建议;
+elseif (分类: 端口占用/后端崩溃?) then (是)
+  :选择空闲端口 / restartBackend();
+elseif (分类: MCP 失败?) then (是)
+  :回退上次可用配置; 忽略该工具继续;
+else (其他)
+  :记录错误栈; 给出用户修复建议;
+endif
+:写入日志与遥测(可选);
+stop
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+title 开始聊天与 SSE 流（前端 → 后端）
+start
+partition "Renderer (React/Zustand)" {
+  :waitForBackendReady();
+  :useChatStore.startTask();
+  :fetchEventSource(POST /chat);
+}
+partition "Backend (POST /chat)" {
+  :get_or_create_task_lock();
+  :set_user_env_path / 加载 .env;
+  :设置 OPENAI_API_* 等环境变量;
+  :step_solve(...) 启动多智能体工作流;
+  :timeout_stream_wrapper 包装生成器;
+}
+partition "SSE 管道" {
+  :流式发送 progress/messages/状态;
+  if (超时/无数据) then (是)
+    :发送 error 事件并触发清理;
+  endif
+}
+partition "Renderer" {
+  :增量更新 UI 与进度、文件/终端输出;
+}
+stop
+@enduml

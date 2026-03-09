@@ -1,0 +1,21 @@
+@startuml
+title 示例活动图：整理 TXT 文件（高层）
+start
+:解析指令 -> 提取目录与模式("/home/hht/文档", *.txt);
+if (需要本地系统权限?) then (是)
+  :请求确认(allow_local_system);
+  if (用户确认?) then (是)
+    :继续;
+  else (否)
+    :提示并退出(仅提供模拟计划);
+    stop
+  endif
+endif
+:生成计划(扫描->预览->组织策略);
+:递归扫描 *.txt;
+:在安全工作区创建 organized/ 目录;
+:复制/移动并重命名(可选);
+:记录清单+统计信息;
+:输出总结与产物路径;
+stop
+@enduml

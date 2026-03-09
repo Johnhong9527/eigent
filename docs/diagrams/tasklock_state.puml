@@ -1,0 +1,9 @@
+@startuml
+state "TaskLock 状态机" as TL
+[*] --> confirming
+confirming --> confirmed : 用户确认 / 自动确认
+confirmed --> processing : 入队/拉起 workers
+processing --> done : 成功完成 / stop / timeout / error
+
+done --> confirming : Improve (POST /chat/{id})
+@enduml

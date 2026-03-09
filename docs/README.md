@@ -1,5 +1,19 @@
 # Eigent Docs
 
+> 示例流程（中文）：[整理 TXT 全流程](./flows/organize-txt-zh.md)
+
+
+> 中文文档入口：分组“中文”与“架构与内部原理”“开发者”已加入导航（docs.json），可直接从侧边栏访问。
+
+> 快速入口：查看【完整说明文档】→ [complete-overview.md](./complete-overview.md)；开发上手请见 → [dev/developer-guide.md](./dev/developer-guide.md) / [基于 Eigent 构建应用](./dev/build-your-app.md)
+
+
+> Developers: see [docs/dev/developer-guide.md](./dev/developer-guide.md) and [Build Your App](./dev/build-your-app.md)
+
+
+> Quick link: see the complete project overview → [docs/complete-overview.md](./complete-overview.md)
+
+
 This directory contains the Mintlify documentation for [Eigent](https://www.eigent.ai). The docs are hosted via Mintlify and configured through `docs.json`.
 
 ## Prerequisites

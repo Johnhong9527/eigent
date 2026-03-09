@@ -1,0 +1,16 @@
+@startuml
+title 停止任务（DELETE /chat/{id}）
+start
+partition "Renderer" {
+  :点击停止 -> DELETE /chat/{id};
+}
+partition "Backend (stop)" {
+  :task_lock = get_task_lock(id);
+  :queue ActionStopData(Action.stop);
+  :工作流 stop_gracefully(); 资源清理;
+}
+partition "Renderer" {
+  :收到 SSE 完结或错误; UI 收尾;
+}
+stop
+@enduml

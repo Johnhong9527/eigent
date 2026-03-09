@@ -1,0 +1,15 @@
+@startuml
+title 停止任务（序列图）
+participant R as "Renderer"
+participant B as "Backend\n(chat_controller.stop)"
+participant W as "Workforce"
+
+R -> B: DELETE /chat/{id}
+activate B
+B -> B: task_lock = get_task_lock(id)
+B -> B: queue ActionStopData(Action.stop)
+B -> W: stop_gracefully()
+W --> B: 停止确认/清理完成
+B --> R: SSE 结束/状态更新
+deactivate B
+@enduml

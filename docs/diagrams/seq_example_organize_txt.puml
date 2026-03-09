@@ -1,0 +1,40 @@
+@startuml
+title 示例：整理 /home/hht/文档 下所有 .txt（序列图）
+actor 用户 as U
+participant "界面\n(Renderer)" as R
+participant "状态\n(ChatStore)" as S
+participant "后端\n(FastAPI /chat)" as B
+participant "Workforce\n(多智能体)" as W
+participant "主进程\n(Electron Main)" as M
+collections "文件系统" as FS
+
+U -> R: 输入“整理 /home/hht/文档 里面的所有 txt 文件”
+R -> S: create() / setActive / startTask()
+S -> B: POST /chat (SSE) {question, allow_local_system?}
+activate B
+B -> B: get_or_create_task_lock();
+B -> W: step_solve(question)
+B --> R: SSE started
+loop 规划与执行
+  W -> W: 解析意图=整理TXT；识别路径=/home/hht/文档
+  alt 未授权本地系统
+    W --> B: 请求人类确认(need local FS)
+    B --> R: SSE message(status=confirming)
+    U -> R: 点选“允许本地系统操作”并确认
+    R -> B: 补充/Improve (confirmed)
+  end
+  W -> M: executeCommand/listFiles("/home/hht/文档", "*.txt")
+  M -> FS: 扫描 *.txt（递归）
+  FS --> M: 文件清单
+  M --> W: 返回清单
+  W -> M: 执行组织策略（复制到安全工作区/按规则重命名）
+  M -> FS: 写入到 ~/eigent/<user>/project_<id>/task_<id>/organized/
+  FS --> M: 完成/失败
+  M --> W: 结果与统计
+  W --> B: 进度/日志/产物
+  B --> R: SSE progress/message/file
+end
+W --> B: 总结与产出索引
+B --> R: SSE done (summary, artifact paths)
+deactivate B
+@enduml

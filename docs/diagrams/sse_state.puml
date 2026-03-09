@@ -1,0 +1,13 @@
+@startuml
+state "SSE 连接状态机" as SSE
+[*] --> connecting
+connecting --> streaming : 建立通道
+streaming --> complete : 正常完成
+streaming --> cancelled : 客户端取消/页面切换
+streaming --> timeout : 后端超时
+streaming --> error : 未捕获异常
+complete --> [*]
+cancelled --> [*]
+timeout --> [*]
+error --> [*]
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+title 开始聊天与 SSE（序列图）
+participant "Renderer\n(React/Zustand)" as R
+participant "Backend\n(FastAPI chat)" as B
+participant "Workforce\n(camel-ai)" as W
+
+R -> B: POST /chat (SSE) {task_id, project_id, ...}
+activate B
+B -> B: get_or_create_task_lock(); 环境变量设定
+B -> W: step_solve(...)
+B --> R: SSE: started / progress
+loop streaming
+  W --> B: partial result / status
+  B --> R: SSE: message/progress/log
+end
+alt 用户点击停止
+  R -> B: DELETE /chat/{id}
+  B -> W: stop_gracefully()
+else 超时
+  B --> R: SSE: error(timeout)
+  B -> B: 清理 task_lock
+end
+B --> R: SSE 结束
+deactivate B
+@enduml

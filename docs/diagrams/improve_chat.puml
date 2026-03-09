@@ -1,0 +1,22 @@
+@startuml
+title 继续对话/Improve（/chat/{id}）
+start
+partition "Renderer" {
+  :PUT /chat/{id} (question/attaches...);
+}
+partition "Backend (improve)" {
+  :task_lock = get_task_lock(id);
+  if (status == done) then (是)
+    :重置为 confirming; 清理旧后台任务;
+    :保留 conversation_history 与 last_task_result;
+  endif
+  if (传入 new task_id) then (是)
+    :推导 email 与路径; 更新 file_save_path;
+  endif
+  :task_lock.put_queue(ActionImproveData);
+}
+partition "Workers" {
+  :基于保留上下文继续推理/执行;
+}
+stop
+@enduml

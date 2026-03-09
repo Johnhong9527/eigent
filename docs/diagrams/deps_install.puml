@@ -1,0 +1,21 @@
+@startuml
+title 依赖安装流程（checkAndInstallDepsOnUpdate）
+start
+:读取当前版本与保存版本;
+if (存在预置依赖 prebuilt?) then (是)
+  :写入 version.txt; 可选 installTerminalBaseVenv();
+  stop
+endif
+if (首次/版本变更/工具缺失/强制安装?) then (是)
+  :通知前端 update-notification;
+  :installCommandTool(uv,bun);
+  :InstallLogs.setLockPath();
+  :uv sync --no-dev（按需镜像/重试）;
+  :创建/复用 venv; 清理并重装 npm 相关标记;
+  :可选安装 hybrid_browser_toolkit 依赖与 Playwright;
+  :写入 version.txt; 清理 LockPath;
+else
+  :跳过安装;
+endif
+stop
+@enduml

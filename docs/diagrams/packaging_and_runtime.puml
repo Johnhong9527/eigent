@@ -1,0 +1,18 @@
+@startuml
+title 打包与运行（部署图）
+node "开发/用户机器" {
+  node "Eigent App (Electron)" as App {
+    artifact "dist-electron/main" as Main
+    artifact "dist" as Renderer
+    artifact "preload" as Preload
+    artifact "resources/backend" as Backend
+    artifact "resources/prebuilt" as Prebuilt
+  }
+  node "Python 3.11 venv" as Venv
+  node "CDP Profile(s)" as CDP
+}
+
+App --> Venv : uv/bun 安装/同步
+App --> CDP : remote-debugging-port 与 profile 目录
+App --> Backend : 打包资源拷贝
+@enduml

@@ -82,6 +82,41 @@
             "group": "Troubleshooting",
             "icon": "question-circle",
             "pages": ["/troubleshooting/support", "/troubleshooting/bug"]
+          },
+          {
+            "group": "\u67b6\u6784\u4e0e\u5185\u90e8\u539f\u7406",
+            "icon": "cube",
+            "expanded": true,
+            "pages": [
+              "/complete-overview",
+              "/contracts/sse-events",
+              "/contracts/rest",
+              "/contracts/failure-modes"
+            ]
+          },
+          {
+            "group": "\u5f00\u53d1\u8005",
+            "icon": "hammer",
+            "expanded": true,
+            "pages": [
+              "/dev/developer-guide",
+              "/dev/build-your-app",
+              "/dev/extension-points"
+            ]
+          },
+          {
+            "group": "\u4e2d\u6587",
+            "icon": "language",
+            "expanded": true,
+            "pages": [
+              "/get_started/welcome-zh",
+              "/flows/organize-txt-zh",
+              "/get_started/installation-zh",
+              "/get_started/quick_start-zh",
+              "/core/concepts-zh",
+              "/troubleshooting/support-zh",
+              "/troubleshooting/bug-zh"
+            ]
           }
         ]
       }

@@ -1,0 +1,13 @@
+@startuml
+title MCP 配置（~/.eigent/mcp.json）
+start
+:readMcpConfig();
+if (操作 == add) then (add)
+  :规范化 args（字符串→数组）; 写入;
+elseif (操作 == update) then (update)
+  :规范化 args 并覆盖; 写入;
+elseif (操作 == remove) then (remove)
+  :删除对应条目; 写入;
+endif
+stop
+@enduml

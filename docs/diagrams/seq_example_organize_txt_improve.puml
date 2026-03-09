@@ -1,0 +1,26 @@
+@startuml
+title 示例（处理中 Improve）：补充“排除 tmp* 且忽略 <1KB”
+actor 用户 as U
+participant "界面\n(Renderer)" as R
+participant "后端\n(FastAPI)" as B
+participant "Workforce\n(多智能体)" as W
+participant "主进程\n(Electron Main)" as M
+collections "文件系统" as FS
+
+U -> R: 在执行中输入补充：\n"排除以 tmp 开头的文件，忽略小于 1KB 的 .txt"
+R -> B: POST /chat/{id} (Improve) { question: 规则 }
+activate B
+B -> B: task_lock = get_task_lock(id) ; status=processing
+B -> B: queue ActionImproveData(规则)
+B --> R: SSE message: "已收到补充，将应用新规则"
+B -> W: 应用新规则到计划/过滤器
+W -> M: 重新扫描/过滤 *.txt (exclude tmp*, size>=1024)
+M -> FS: 读取目录并筛选
+FS --> M: 新的文件清单
+M --> W: 返回清单
+W --> B: 增量结果/进度
+B --> R: SSE progress/message/file（以新规则为准）
+W --> B: 最终总结
+B --> R: SSE done（含新规则产物统计）
+deactivate B
+@enduml

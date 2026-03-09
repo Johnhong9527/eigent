@@ -1,0 +1,22 @@
+@startuml
+title 启动与后端就绪（序列图）
+actor User
+participant "Renderer\n(React)" as R
+participant "Preload\n(electronAPI)" as P
+participant "Main\n(Electron)" as M
+participant "Backend\n(FastAPI)" as B
+
+User -> R: 启动应用
+R -> M: app ready
+activate M
+M -> M: findAvailablePort() / 设置 remote-debugging-port
+M -> M: checkAndInstallDepsOnUpdate()
+M -> B: startBackend() （拉起/检测后端）
+activate B
+B -> B: 注册路由 / init OTel / 写 PID
+B --> M: 后端就绪
+deactivate B
+M --> R: IPC: backend-ready(port)
+R -> P: 通过 preload 建立能力桥接
+deactivate M
+@enduml
